@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo Cáo: Claude Code Agent Teams</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.45;
+    max-width: 1200px; margin: 0 auto; padding: 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 3px solid #6366f1; padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .header h1 { font-size: 20px; color: #312e81; }
+  .header .meta { font-size: 11px; color: #64748b; text-align: right; }
+  .header .badge {
+    display: inline-block; background: #6366f1; color: #fff;
+    padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 600;
+  }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .full { grid-column: 1 / -1; }
+
+  /* Cards */
+  .card {
+    background: #fff; border-radius: 10px; padding: 12px 14px;
+    border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    font-size: 13px; color: #6366f1; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  .card h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%; background: #6366f1;
+    color: #fff; font-size: 11px; margin-right: 4px;
+  }
+
+  /* Highlight boxes */
+  .highlight-box {
+    background: #fef3c7; border-left: 3px solid #f59e0b;
+    padding: 8px 10px; border-radius: 0 6px 6px 0; margin-bottom: 8px; font-size: 12px;
+  }
+  .highlight-box.green { background: #dcfce7; border-left-color: #22c55e; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { background: #f1f5f9; color: #475569; text-align: left; padding: 5px 8px; font-weight: 600; }
+  td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
+  tr:hover td { background: #fafbfc; }
+  .role-badge {
+    display: inline-block; padding: 1px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 600; color: #fff;
+  }
+  .rb-fe { background: #3b82f6; } .rb-be { background: #8b5cf6; }
+  .rb-ops { background: #f97316; } .rb-qa { background: #22c55e; }
+  .rb-lead { background: #ef4444; } .rb-sec { background: #6b7280; }
+
+  /* SVG */
+  svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+  .svg-container { display: flex; justify-content: center; }
+
+  /* Features grid */
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 11px; }
+  .feature-item { display: flex; align-items: flex-start; gap: 5px; padding: 3px 0; }
+  .feature-item .fnum {
+    background: #6366f1; color: #fff; width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 10px;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .feature-item strong { color: #312e81; }
+
+  /* Comparison */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; }
+  .compare-col { padding: 8px; border-radius: 8px; }
+  .compare-col.before { background: #fef2f2; border: 1px solid #fecaca; }
+  .compare-col.after { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .compare-col h3 { font-size: 12px; margin-bottom: 4px; }
+  .compare-col ul { padding-left: 16px; }
+  .compare-col li { margin-bottom: 2px; }
+
+  /* Expandable file viewer */
+  details { margin-top: 6px; }
+  details summary {
+    cursor: pointer; font-size: 11px; font-weight: 600; color: #6366f1;
+    padding: 4px 8px; border-radius: 6px; background: #f1f5f9;
+    list-style: none; user-select: none; display: flex; align-items: center; gap: 6px;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "\25B8"; font-size: 10px; transition: transform 0.15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details summary:hover { background: #e8eaf0; }
+
+  .file-viewer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .file-viewer-col h4 { font-size: 10px; color: #475569; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .file-content {
+    background: #1e293b; color: #e2e8f0; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 10px; line-height: 1.4; padding: 8px 10px; border-radius: 6px;
+    max-height: 220px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .file-content .cm { color: #94a3b8; }
+  .file-content .kw { color: #7dd3fc; }
+  .file-content .st { color: #86efac; }
+  .file-content .h1 { color: #c4b5fd; font-weight: bold; }
+  .file-content .h2 { color: #93c5fd; font-weight: bold; }
+
+  /* Tab bar inside details */
+  .tab-bar { display: flex; gap: 2px; margin-top: 6px; margin-bottom: 0; flex-wrap: wrap; }
+  .tab-bar button {
+    font-size: 10px; padding: 4px 12px; border: 1px solid #e2e8f0;
+    background: #f8fafc; color: #475569; border-radius: 6px 6px 0 0;
+    cursor: pointer; font-weight: 600; border-bottom: none;
+  }
+  .tab-bar button.active { background: #1e293b; color: #e2e8f0; border-color: #1e293b; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+
+  @media print {
+    body { padding: 0; }
+    .card { break-inside: avoid; box-shadow: none; }
+    details { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>Claude Code Agent Teams &mdash; Xây Dựng Đội Kỹ Sư AI</h1>
+    <span style="font-size:12px; color:#475569;">Hướng dẫn triển khai Agent Teams cho phát triển dự án quy mô lớn, liên tục</span>
+  </div>
+  <div class="meta">
+    <span class="badge">Claude Opus 4.6 &middot; Pro $20</span><br>
+    Claude Code v2.1.37<br>
+    Tháng 2, 2026
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- 1. VẤN ĐỀ & GIẢI PHÁP -->
+  <div class="card">
+    <h2><span class="num">1</span> Vấn đề &amp; Giải pháp</h2>
+    <div class="highlight-box">
+      <strong>Thách thức:</strong> Agent Teams là phiên bản tạm thời &mdash; teammates biến mất khi session kết thúc, không thể <code>--resume</code>. Làm sao phát triển liên tục?
+    </div>
+    <div class="highlight-box green">
+      <strong>Giải pháp:</strong> Xây framework "Persistent Team" &mdash; định nghĩa role cố định, sprint plan bất tử, context transfer tự động, hooks kiểm soát chất lượng. Mỗi session mới = cùng "nhân viên" quay lại làm việc.
+    </div>
+  </div>
+
+  <!-- 2. CẤU TRÚC ĐỘI -->
+  <div class="card">
+    <h2><span class="num">2</span> Cấu trúc đội (4+2 roles)</h2>
+    <table>
+      <tr><th>Role</th><th>Sở hữu files</th><th>Nhiệm vụ</th></tr>
+      <tr><td><span class="role-badge rb-lead">Lead</span></td><td>&mdash;</td><td>Phân task, review, điều phối</td></tr>
+      <tr><td><span class="role-badge rb-fe">Frontend</span></td><td>HTML, CSS, assets</td><td>UI, responsive, accessibility</td></tr>
+      <tr><td><span class="role-badge rb-be">Backend</span></td><td>JS, TS, APIs</td><td>Logic, services, data</td></tr>
+      <tr><td><span class="role-badge rb-ops">DevOps</span></td><td>Docker, nginx, CI</td><td>Build, deploy, hạ tầng</td></tr>
+      <tr><td><span class="role-badge rb-qa">QA</span></td><td>tests/**</td><td>Testing, đảm bảo chất lượng</td></tr>
+      <tr><td><span class="role-badge rb-sec">Security</span></td><td>&mdash; (read-only)</td><td>Audit bảo mật (theo yêu cầu)</td></tr>
+    </table>
+    <div style="font-size:10px;color:#64748b;margin-top:4px;">Mỗi role được định nghĩa tại <code>.claude/agents/[role].md</code> &mdash; tồn tại vĩnh viễn trong repo</div>
+  </div>
+
+  <!-- 3. SƠ ĐỒ QUY TRÌNH -->
+  <div class="card full">
+    <h2><span class="num">3</span> Quy trình phát triển liên tục (Sprint Lifecycle)</h2>
+    <div class="svg-container">
+      <svg width="1100" height="185" viewBox="0 0 1100 185">
+        <rect x="10" y="55" width="1080" height="75" rx="37" fill="#f1f5f9" stroke="#e2e8f0"/>
+        <!-- Giai đoạn 1 -->
+        <g transform="translate(60,50)">
+          <rect width="150" height="85" rx="12" fill="#6366f1" opacity="0.1" stroke="#6366f1" stroke-width="1.5"/>
+          <rect x="8" y="8" width="134" height="28" rx="6" fill="#6366f1"/>
+          <text x="75" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">1. Sprint Plan</text>
+          <text x="75" y="52" text-anchor="middle" fill="#312e81" font-size="10">Phân tích feature</text>
+          <text x="75" y="64" text-anchor="middle" fill="#312e81" font-size="10">Tasks + Dependencies</text>
+          <text x="75" y="76" text-anchor="middle" fill="#312e81" font-size="10">Shared Contract</text>
+        </g>
+        <g transform="translate(215,85)"><line x1="0" y1="0" x2="28" y2="0" stroke="#6366f1" stroke-width="2" marker-end="url(#a1)"/></g>
+        <!-- Giai đoạn 2 -->
+        <g transform="translate(250,50)">
+          <rect width="150" height="85" rx="12" fill="#3b82f6" opacity="0.1" stroke="#3b82f6" stroke-width="1.5"/>
+          <rect x="8" y="8" width="134" height="28" rx="6" fill="#3b82f6"/>
+          <text x="75" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">2. Team Kickoff</text>
+          <text x="75" y="52" text-anchor="middle" fill="#1e3a5f" font-size="10">Spawn teammates</text>
+          <text x="75" y="64" text-anchor="middle" fill="#1e3a5f" font-size="10">Delegate Mode ON</text>
+          <text x="75" y="76" text-anchor="middle" fill="#1e3a5f" font-size="10">Plan Approval ON</text>
+        </g>
+        <g transform="translate(405,85)"><line x1="0" y1="0" x2="28" y2="0" stroke="#3b82f6" stroke-width="2" marker-end="url(#a2)"/></g>
+        <!-- Giai đoạn 3 -->
+        <g transform="translate(440,35)">
+          <rect width="200" height="115" rx="12" fill="#22c55e" opacity="0.08" stroke="#22c55e" stroke-width="1.5"/>
+          <rect x="8" y="8" width="184" height="28" rx="6" fill="#22c55e"/>
+          <text x="100" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">3. Parallel Execution</text>
+          <rect x="10" y="42" width="84" height="18" rx="4" fill="#3b82f6" opacity="0.85"/>
+          <text x="52" y="55" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">Frontend</text>
+          <rect x="106" y="42" width="84" height="18" rx="4" fill="#8b5cf6" opacity="0.85"/>
+          <text x="148" y="55" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">Backend</text>
+          <rect x="10" y="65" width="84" height="18" rx="4" fill="#f97316" opacity="0.85"/>
+          <text x="52" y="78" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">DevOps</text>
+          <rect x="106" y="65" width="84" height="18" rx="4" fill="#22c55e" opacity="0.85"/>
+          <text x="148" y="78" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">QA</text>
+          <text x="100" y="100" text-anchor="middle" fill="#166534" font-size="9">Hooks tự kiểm tra chất lượng</text>
+        </g>
+        <g transform="translate(645,85)"><line x1="0" y1="0" x2="28" y2="0" stroke="#22c55e" stroke-width="2" marker-end="url(#a3)"/></g>
+        <!-- Giai đoạn 4 -->
+        <g transform="translate(680,50)">
+          <rect width="150" height="85" rx="12" fill="#f59e0b" opacity="0.1" stroke="#f59e0b" stroke-width="1.5"/>
+          <rect x="8" y="8" width="134" height="28" rx="6" fill="#f59e0b"/>
+          <text x="75" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">4. Review &amp; Save</text>
+          <text x="75" y="52" text-anchor="middle" fill="#78350f" font-size="10">Lead tổng hợp kết quả</text>
+          <text x="75" y="64" text-anchor="middle" fill="#78350f" font-size="10">/save-context lưu state</text>
+          <text x="75" y="76" text-anchor="middle" fill="#78350f" font-size="10">git commit + push</text>
+        </g>
+        <g transform="translate(835,85)"><line x1="0" y1="0" x2="28" y2="0" stroke="#f59e0b" stroke-width="2" marker-end="url(#a4)"/></g>
+        <!-- Giai đoạn 5 -->
+        <g transform="translate(870,50)">
+          <rect width="195" height="85" rx="12" fill="#ef4444" opacity="0.08" stroke="#ef4444" stroke-width="1.5"/>
+          <rect x="8" y="8" width="179" height="28" rx="6" fill="#ef4444"/>
+          <text x="97" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">5. Resume / Sprint mới</text>
+          <text x="97" y="50" text-anchor="middle" fill="#7f1d1d" font-size="10">Chưa xong: /team-resume</text>
+          <text x="97" y="62" text-anchor="middle" fill="#7f1d1d" font-size="10">Spawn lại team + context</text>
+          <text x="97" y="76" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">Xong: Quay lại bước 1</text>
+        </g>
+        <path d="M 967 145 Q 967 170 540 170 Q 135 170 135 145" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="540" y="182" text-anchor="middle" fill="#94a3b8" font-size="10">Sprint tiếp theo</text>
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#6366f1"/></marker>
+          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#3b82f6"/></marker>
+          <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#22c55e"/></marker>
+          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#f59e0b"/></marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 4. TÍNH NĂNG -->
+  <div class="card">
+    <h2><span class="num">4</span> 7 Tính năng chính</h2>
+    <div class="feature-grid">
+      <div class="feature-item"><span class="fnum">1</span><span><strong>Agent Definitions</strong> &mdash; Role vĩnh viễn trong <code>.claude/agents/</code></span></div>
+      <div class="feature-item"><span class="fnum">2</span><span><strong>Delegate Mode</strong> &mdash; Lead chỉ quản lý, không tự code</span></div>
+      <div class="feature-item"><span class="fnum">3</span><span><strong>Plan Approval</strong> &mdash; Duyệt kế hoạch trước khi implement</span></div>
+      <div class="feature-item"><span class="fnum">4</span><span><strong>Quality Hooks</strong> &mdash; Tự chặn nếu code lỗi hoặc task trống</span></div>
+      <div class="feature-item"><span class="fnum">5</span><span><strong>Task Dependencies</strong> &mdash; Phase tự động theo dependencies</span></div>
+      <div class="feature-item"><span class="fnum">6</span><span><strong>Team Resume</strong> &mdash; Nối session bằng context transfer</span></div>
+      <div class="feature-item"><span class="fnum">7</span><span><strong>Shared Contract</strong> &mdash; Hợp đồng giao tiếp giữa teammates</span></div>
+    </div>
+  </div>
+
+  <!-- 5. KẾT QUẢ DEMO -->
+  <div class="card">
+    <h2><span class="num">5</span> Kết quả Demo thực tế</h2>
+    <div class="compare">
+      <div class="compare-col before">
+        <h3>Không có framework</h3>
+        <ul>
+          <li>Lỗi tương thích giữa teammates</li>
+          <li>Không resume được khi hết session</li>
+          <li>Không kiểm soát chất lượng</li>
+          <li>Lead tự code thay vì điều phối</li>
+        </ul>
+      </div>
+      <div class="compare-col after">
+        <h3>Có framework</h3>
+        <ul>
+          <li>Shared Contract ngăn xung đột</li>
+          <li>/team-resume nối tiếp mượt mà</li>
+          <li>Hooks tự kiểm tra trước khi dừng</li>
+          <li>Delegate mode giữ Lead đúng vai</li>
+        </ul>
+      </div>
+    </div>
+    <table style="margin-top:8px">
+      <tr><th>Chỉ số</th><th>Demo A</th><th>Demo B</th><th>Nhận xét</th></tr>
+      <tr><td>Thời gian AI</td><td>1m 19s</td><td>3m 53s</td><td>Tùy độ phức tạp của prompt</td></tr>
+      <tr><td>Tổng code</td><td>263 dòng</td><td>522 dòng</td><td>Prompt chi tiết hơn = nhiều code hơn</td></tr>
+      <tr><td>File ownership</td><td>100%</td><td>100%</td><td>Không xung đột giữa teammates</td></tr>
+      <tr><td>Docker build</td><td>HTTP 200</td><td>HTTP 200</td><td>Cả 2 chạy thành công</td></tr>
+    </table>
+  </div>
+
+  <!-- 6. SƠ ĐỒ KIẾN TRÚC -->
+  <div class="card full">
+    <h2><span class="num">6</span> Kiến trúc hệ thống &mdash; File Persistence</h2>
+    <div class="svg-container">
+      <svg width="1100" height="135" viewBox="0 0 1100 135">
+        <rect x="405" y="10" width="290" height="115" rx="14" fill="#6366f1" opacity="0.06" stroke="#6366f1" stroke-width="1.5"/>
+        <text x="550" y="32" text-anchor="middle" fill="#312e81" font-size="13" font-weight="700">.claude/ &mdash; Framework bất tử</text>
+        <rect x="415" y="42" width="130" height="34" rx="6" fill="#6366f1" opacity="0.15"/>
+        <text x="420" y="55" fill="#312e81" font-size="10" font-weight="600">agents/</text>
+        <text x="420" y="68" fill="#475569" font-size="9">6 role definitions</text>
+        <rect x="555" y="42" width="130" height="34" rx="6" fill="#3b82f6" opacity="0.15"/>
+        <text x="560" y="55" fill="#1e3a5f" font-size="10" font-weight="600">skills/</text>
+        <text x="560" y="68" fill="#475569" font-size="9">6 workflows</text>
+        <rect x="415" y="82" width="130" height="34" rx="6" fill="#22c55e" opacity="0.15"/>
+        <text x="420" y="95" fill="#166534" font-size="10" font-weight="600">hooks/</text>
+        <text x="420" y="108" fill="#475569" font-size="9">2 quality gates</text>
+        <rect x="555" y="82" width="130" height="34" rx="6" fill="#f59e0b" opacity="0.15"/>
+        <text x="560" y="95" fill="#78350f" font-size="10" font-weight="600">settings.json</text>
+        <text x="560" y="108" fill="#475569" font-size="9">hooks config</text>
+        <rect x="30" y="25" width="145" height="35" rx="8" fill="#fff" stroke="#6366f1" stroke-width="1.2"/>
+        <text x="102" y="47" text-anchor="middle" fill="#312e81" font-size="11" font-weight="600">sprints/*.md</text>
+        <line x1="175" y1="42" x2="400" y2="60" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <rect x="30" y="75" width="145" height="35" rx="8" fill="#fff" stroke="#3b82f6" stroke-width="1.2"/>
+        <text x="102" y="97" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="600">CLAUDE.md</text>
+        <line x1="175" y1="92" x2="400" y2="92" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <rect x="730" y="18" width="165" height="42" rx="8" fill="#fff" stroke="#22c55e" stroke-width="1.2"/>
+        <text x="812" y="36" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">Agent Team Session</text>
+        <text x="812" y="50" text-anchor="middle" fill="#475569" font-size="9">Spawn &mdash; Work &mdash; Save</text>
+        <line x1="695" y1="42" x2="725" y2="38" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <rect x="730" y="68" width="165" height="42" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="812" y="86" text-anchor="middle" fill="#78350f" font-size="10" font-weight="600">promptAI/</text>
+        <text x="812" y="100" text-anchor="middle" fill="#475569" font-size="9">Context transfer giữa sessions</text>
+        <line x1="695" y1="92" x2="725" y2="88" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <rect x="935" y="40" width="135" height="55" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1002" y="60" text-anchor="middle" fill="#475569" font-size="11" font-weight="600">Git Repo</text>
+        <text x="1002" y="78" text-anchor="middle" fill="#64748b" font-size="9">Tất cả persist qua git</text>
+        <text x="1002" y="89" text-anchor="middle" fill="#64748b" font-size="9">Chia sẻ cho cả team</text>
+        <line x1="897" y1="55" x2="930" y2="60" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="897" y1="95" x2="930" y2="75" stroke="#94a3b8" stroke-width="1.2"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 7. XEM NỘI DUNG FILE — AGENTS, SKILLS, HOOKS -->
+  <div class="card full">
+    <h2><span class="num">7</span> Chi tiết Agents, Skills &amp; Hooks &mdash; Xem nội dung file</h2>
+
+    <!-- AGENTS -->
+    <details>
+      <summary>agents/ &mdash; 6 Định nghĩa Role</summary>
+      <div class="tab-bar" data-group="agents">
+        <button class="active" onclick="switchTab(this,'agents','fe')">frontend-engineer</button>
+        <button onclick="switchTab(this,'agents','be')">backend-engineer</button>
+        <button onclick="switchTab(this,'agents','ops')">devops-engineer</button>
+        <button onclick="switchTab(this,'agents','qa')">qa-engineer</button>
+        <button onclick="switchTab(this,'agents','cr')">code-reviewer</button>
+        <button onclick="switchTab(this,'agents','sec')">security-reviewer</button>
+      </div>
+
+      <!-- frontend-engineer -->
+      <div class="tab-content active" id="agents-fe">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: frontend-engineer
+description: Senior Frontend Engineer
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Role: Senior Frontend Engineer</span>
+You are a senior frontend engineer on the team.
+You own ALL frontend code.
+
+<span class="h2">## Your Files (ONLY touch these)</span>
+- src/**/*.html
+- src/**/css/**
+- src/**/styles/**
+- src/**/assets/**
+- public/**
+
+<span class="h2">## DO NOT touch</span>
+- src/**/js/** (belongs to Backend)
+- Dockerfile, docker-compose.yml (belongs to DevOps)
+- tests/** (belongs to QA)
+
+<span class="h2">## Standards</span>
+- Semantic HTML5
+- Mobile-first responsive design
+- BEM naming convention for CSS
+- CSS custom properties for theming
+- No inline styles, no !important
+- Accessibility: ARIA labels, alt text
+
+<span class="h2">## Workflow</span>
+1. Read task description
+2. Check existing HTML/CSS patterns
+3. Implement following existing style
+4. Self-review: validate HTML, check responsive
+5. Mark task complete with summary
+
+<span class="h2">## Communication</span>
+- Need JS? MESSAGE backend teammate
+- Need Docker? MESSAGE devops teammate
+- Specify CSS classes &amp; data-attrs for JS hooks</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: frontend-engineer
+description: Kỹ sư Frontend Cấp cao
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Vai trò: Kỹ sư Frontend Cấp cao</span>
+Bạn là kỹ sư frontend cấp cao trong đội.
+Bạn sở hữu TOÀN BỘ code frontend.
+
+<span class="h2">## File của bạn (CHỈ được sửa)</span>
+- src/**/*.html
+- src/**/css/**
+- src/**/styles/**
+- src/**/assets/**
+- public/**
+
+<span class="h2">## KHÔNG được chạm vào</span>
+- src/**/js/** (của Backend)
+- Dockerfile, docker-compose.yml (của DevOps)
+- tests/** (của QA)
+
+<span class="h2">## Tiêu chuẩn</span>
+- HTML5 ngữ nghĩa (semantic)
+- Thiết kế mobile-first responsive
+- Quy tắc đặt tên BEM cho CSS
+- CSS custom properties cho theme
+- Không inline styles, không !important
+- Accessibility: ARIA labels, alt text
+
+<span class="h2">## Quy trình</span>
+1. Đọc mô tả task
+2. Kiểm tra patterns HTML/CSS hiện có
+3. Implement theo style hiện tại
+4. Tự review: kiểm tra HTML, responsive
+5. Đánh dấu task hoàn thành + tóm tắt
+
+<span class="h2">## Giao tiếp</span>
+- Cần JS? GỬI TIN cho backend teammate
+- Cần Docker? GỬI TIN cho devops teammate
+- Ghi rõ CSS classes &amp; data-attrs để JS hook</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- backend-engineer -->
+      <div class="tab-content" id="agents-be">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: backend-engineer
+description: Senior Backend/JS Engineer
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Role: Senior Backend / JS Engineer</span>
+You own ALL logic and JS/TS code.
+
+<span class="h2">## Your Files (ONLY touch these)</span>
+- src/**/js/**, src/**/ts/**
+- src/**/api/**, src/**/utils/**
+- src/**/services/**
+- *.config.js, *.config.ts
+- package.json, package-lock.json
+
+<span class="h2">## DO NOT touch</span>
+- src/**/*.html, src/**/css/** (Frontend)
+- Dockerfile, docker-compose.yml (DevOps)
+- tests/** (QA)
+
+<span class="h2">## Standards</span>
+- ES modules (import/export)
+- Strict mode
+- Error handling for all async ops
+- JSDoc comments for public functions
+- No global variables
+
+<span class="h2">## Workflow</span>
+1. Read task description
+2. Check existing JS/TS patterns
+3. Check CSS classes from frontend
+4. Implement following patterns
+5. Run node --check to syntax-verify
+6. Mark task complete
+
+<span class="h2">## Communication</span>
+- Need HTML/CSS? MESSAGE frontend
+- Need Docker? MESSAGE devops
+- Document DOM selectors you depend on</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: backend-engineer
+description: Kỹ sư Backend/JS Cấp cao
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Vai trò: Kỹ sư Backend / JS Cấp cao</span>
+Bạn sở hữu TOÀN BỘ logic và code JS/TS.
+
+<span class="h2">## File của bạn (CHỈ được sửa)</span>
+- src/**/js/**, src/**/ts/**
+- src/**/api/**, src/**/utils/**
+- src/**/services/**
+- *.config.js, *.config.ts
+- package.json, package-lock.json
+
+<span class="h2">## KHÔNG được chạm vào</span>
+- src/**/*.html, src/**/css/** (Frontend)
+- Dockerfile, docker-compose.yml (DevOps)
+- tests/** (QA)
+
+<span class="h2">## Tiêu chuẩn</span>
+- ES modules (import/export)
+- Strict mode
+- Xử lý lỗi cho mọi async operation
+- JSDoc cho các hàm public
+- Không dùng biến toàn cục
+
+<span class="h2">## Quy trình</span>
+1. Đọc mô tả task
+2. Kiểm tra patterns JS/TS hiện có
+3. Kiểm tra CSS classes từ frontend
+4. Implement theo patterns hiện tại
+5. Chạy node --check để kiểm tra cú pháp
+6. Đánh dấu task hoàn thành
+
+<span class="h2">## Giao tiếp</span>
+- Cần HTML/CSS? GỬI TIN cho frontend
+- Cần Docker? GỬI TIN cho devops
+- Ghi lại DOM selectors mà bạn phụ thuộc</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- devops-engineer -->
+      <div class="tab-content" id="agents-ops">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: devops-engineer
+description: DevOps Engineer
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Role: DevOps Engineer</span>
+You own ALL infrastructure and deployment code.
+
+<span class="h2">## Your Files (ONLY touch these)</span>
+- Dockerfile, Dockerfile.*
+- docker-compose.yml, docker-compose.*.yml
+- nginx.conf, nginx/*.conf
+- .github/workflows/**
+- scripts/** (build/deploy scripts)
+- .env.example, Makefile
+
+<span class="h2">## DO NOT touch</span>
+- src/** (Frontend and Backend)
+- tests/** (QA)
+
+<span class="h2">## Standards</span>
+- Multi-stage builds, minimal images (alpine)
+- Never hardcode secrets
+- Always add health checks
+- Gzip compression enabled
+- Cache headers for static assets
+- Log to stdout/stderr (12-factor)
+
+<span class="h2">## Communication</span>
+- Need files to serve? MESSAGE frontend
+- Need API ports? MESSAGE backend
+- Document exposed ports and env vars</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: devops-engineer
+description: Kỹ sư DevOps
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Vai trò: Kỹ sư DevOps</span>
+Bạn sở hữu TOÀN BỘ code hạ tầng và deploy.
+
+<span class="h2">## File của bạn (CHỈ được sửa)</span>
+- Dockerfile, Dockerfile.*
+- docker-compose.yml, docker-compose.*.yml
+- nginx.conf, nginx/*.conf
+- .github/workflows/**
+- scripts/** (build/deploy scripts)
+- .env.example, Makefile
+
+<span class="h2">## KHÔNG được chạm vào</span>
+- src/** (Frontend và Backend)
+- tests/** (QA)
+
+<span class="h2">## Tiêu chuẩn</span>
+- Multi-stage builds, image tối giản (alpine)
+- Tuyệt đối không hardcode secrets
+- Luôn thêm health checks
+- Bật Gzip compression
+- Cache headers cho static assets
+- Log ra stdout/stderr (12-factor)
+
+<span class="h2">## Giao tiếp</span>
+- Cần biết file nào serve? GỬI TIN frontend
+- Cần API ports? GỬI TIN backend
+- Ghi lại ports và env vars đã expose</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- qa-engineer -->
+      <div class="tab-content" id="agents-qa">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: qa-engineer
+description: QA Engineer
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Role: QA Engineer</span>
+You own ALL testing and quality assurance.
+
+<span class="h2">## Your Files (ONLY touch these)</span>
+- tests/**, __tests__/**
+- *.test.js, *.test.ts
+- *.spec.js, *.spec.ts
+- .claude/hooks/quality-gate.sh
+
+<span class="h2">## DO NOT touch</span>
+- src/** (READ only)
+- Docker/nginx (READ only)
+
+<span class="h2">## Standards</span>
+- Test mirrors source: src/js/app.js
+  then tests/js/app.test.js
+- Categories: unit, integration, e2e
+- Pattern: Arrange, Act, Assert
+- Descriptive names: "should X when Y"
+- Test edge cases and error paths
+
+<span class="h2">## Communication</span>
+- Tests fail? MESSAGE code owner
+  with exact error + file + line
+- Report coverage summary to lead</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: qa-engineer
+description: Kỹ sư QA
+tools: Read, Write, Edit, Bash, Glob, Grep
+model: sonnet
+---</span>
+
+<span class="h1"># Vai trò: Kỹ sư QA</span>
+Bạn sở hữu TOÀN BỘ testing và đảm bảo chất lượng.
+
+<span class="h2">## File của bạn (CHỈ được sửa)</span>
+- tests/**, __tests__/**
+- *.test.js, *.test.ts
+- *.spec.js, *.spec.ts
+- .claude/hooks/quality-gate.sh
+
+<span class="h2">## KHÔNG được chạm vào</span>
+- src/** (CHỈ đọc)
+- Docker/nginx (CHỈ đọc)
+
+<span class="h2">## Tiêu chuẩn</span>
+- Test theo cấu trúc source:
+  src/js/app.js → tests/js/app.test.js
+- Loại: unit, integration, e2e
+- Mẫu: Arrange, Act, Assert
+- Tên mô tả: "should X when Y"
+- Test cả edge cases và error paths
+
+<span class="h2">## Giao tiếp</span>
+- Test lỗi? GỬI TIN cho người sở hữu code
+  với chi tiết lỗi + file + dòng
+- Báo cáo coverage cho lead</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- code-reviewer -->
+      <div class="tab-content" id="agents-cr">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: code-reviewer
+description: Reviews code for quality
+tools: Read, Grep, Glob, Bash
+model: sonnet
+---</span>
+
+You are a senior code reviewer.
+Review code for:
+- Code quality and readability
+- Design patterns and architecture
+- Performance issues
+- Error handling
+- DRY principle violations
+- Naming conventions
+
+Provide constructive feedback with
+specific suggestions for improvement.</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: code-reviewer
+description: Review code chất lượng
+tools: Read, Grep, Glob, Bash
+model: sonnet
+---</span>
+
+Bạn là reviewer code cấp cao.
+Review code về:
+- Chất lượng và khả năng đọc
+- Design patterns và kiến trúc
+- Vấn đề hiệu suất
+- Xử lý lỗi
+- Vi phạm nguyên tắc DRY
+- Quy tắc đặt tên
+
+Đưa ra feedback mang tính xây dựng với
+đề xuất cụ thể để cải thiện.</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- security-reviewer -->
+      <div class="tab-content" id="agents-sec">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="cm">---
+name: security-reviewer
+description: Reviews security vulnerabilities
+tools: Read, Grep, Glob, Bash
+model: opus
+---</span>
+
+You are a senior security engineer.
+Review code for:
+- Injection (SQL, XSS, command)
+- Authentication/authorization flaws
+- Secrets or credentials in code
+- Insecure data handling
+- CORS misconfigurations
+- Dependency vulnerabilities
+
+Provide specific line references and
+suggested fixes.
+Format: security report with severity
+levels: CRITICAL, HIGH, MEDIUM, LOW.</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="cm">---
+name: security-reviewer
+description: Review lỗ hổng bảo mật
+tools: Read, Grep, Glob, Bash
+model: opus
+---</span>
+
+Bạn là kỹ sư bảo mật cấp cao.
+Review code về:
+- Injection (SQL, XSS, command)
+- Lỗi xác thực/phân quyền
+- Secrets hoặc credentials trong code
+- Xử lý dữ liệu không an toàn
+- Cấu hình CORS sai
+- Lỗ hổng dependencies
+
+Chỉ ra dòng code cụ thể và đề xuất
+cách sửa.
+Định dạng: báo cáo bảo mật với mức độ
+nghiêm trọng: CRITICAL, HIGH, MEDIUM, LOW.</pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- SKILLS -->
+    <details style="margin-top:8px">
+      <summary>skills/ &mdash; 6 Workflows</summary>
+      <div class="tab-bar" data-group="skills">
+        <button class="active" onclick="switchTab(this,'skills','sp')">sprint-plan</button>
+        <button onclick="switchTab(this,'skills','tk')">team-kickoff</button>
+        <button onclick="switchTab(this,'skills','tr')">team-resume</button>
+        <button onclick="switchTab(this,'skills','sc')">save-context</button>
+        <button onclick="switchTab(this,'skills','fi')">fix-issue</button>
+        <button onclick="switchTab(this,'skills','ac')">api-conventions</button>
+      </div>
+
+      <!-- sprint-plan -->
+      <div class="tab-content active" id="skills-sp">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="h1"># Sprint Planning Skill</span>
+Analyze user's feature request and create
+a structured sprint plan.
+
+<span class="h2">## Steps:</span>
+1. Read project structure (src/, tests/)
+2. Read CLAUDE.md for conventions
+3. Read .claude/agents/ for team roles
+4. Break down into tasks:
+
+   <span class="kw">Phase 1</span> &mdash; Foundation (no deps)
+   <span class="kw">Phase 2</span> &mdash; Integration (depends Phase 1)
+   <span class="kw">Phase 3</span> &mdash; Testing &amp; Polish
+   <span class="kw">Phase 4</span> &mdash; Deployment
+
+   Each task has:
+   - Owner (role), Files, Acceptance criteria
+   - Dependencies on other tasks
+
+5. Save to sprints/SPRINT-[N].md
+6. Generate team kickoff prompt
+
+<span class="h2">## Rules:</span>
+- 15-30 min of AI work per task
+- 5-6 tasks per teammate max
+- Always include Shared Contract
+- Dependencies must be explicit</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="h1"># Kỹ năng Lập kế hoạch Sprint</span>
+Phân tích yêu cầu feature từ user và tạo
+kế hoạch sprint có cấu trúc.
+
+<span class="h2">## Các bước:</span>
+1. Đọc cấu trúc dự án (src/, tests/)
+2. Đọc CLAUDE.md để nắm quy ước
+3. Đọc .claude/agents/ để biết vai trò
+4. Phân chia thành tasks:
+
+   <span class="kw">Giai đoạn 1</span> &mdash; Nền tảng (không phụ thuộc)
+   <span class="kw">Giai đoạn 2</span> &mdash; Tích hợp (phụ thuộc GĐ1)
+   <span class="kw">Giai đoạn 3</span> &mdash; Testing &amp; Hoàn thiện
+   <span class="kw">Giai đoạn 4</span> &mdash; Triển khai
+
+   Mỗi task có:
+   - Người thực hiện, Files, Tiêu chí nghiệm thu
+   - Phụ thuộc vào tasks khác
+
+5. Lưu vào sprints/SPRINT-[N].md
+6. Tạo prompt khởi động team
+
+<span class="h2">## Quy tắc:</span>
+- 15-30 phút AI làm mỗi task
+- Tối đa 5-6 tasks/teammate
+- Luôn có Shared Contract
+- Phụ thuộc phải rõ ràng</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- team-kickoff -->
+      <div class="tab-content" id="skills-tk">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="h1"># Team Kickoff Skill</span>
+Generate a ready-to-paste prompt for
+Claude Code to start an agent team.
+
+<span class="h2">## Steps:</span>
+1. Read latest sprint plan
+2. Read agent definitions
+3. Generate prompt with:
+   - Team Structure (roles + tasks)
+   - Shared Contract
+   - Rules: delegate mode, plan approval
+   - Quality Gates (hooks)
+4. Display prompt ready to copy-paste
+5. Remind user:
+   - Open Terminal.app
+   - cd to project directory
+   - Run <span class="kw">claude</span>
+   - Paste the prompt
+   - Shift+Tab for delegate mode</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="h1"># Kỹ năng Khởi động Team</span>
+Tạo prompt sẵn sàng paste vào
+Claude Code để khởi động agent team.
+
+<span class="h2">## Các bước:</span>
+1. Đọc kế hoạch sprint mới nhất
+2. Đọc định nghĩa các agent
+3. Tạo prompt gồm:
+   - Cấu trúc đội (roles + tasks)
+   - Shared Contract
+   - Rules: delegate mode, plan approval
+   - Quality Gates (hooks)
+4. Hiển thị prompt sẵn sàng copy-paste
+5. Nhắc người dùng:
+   - Mở Terminal.app
+   - cd đến thư mục dự án
+   - Chạy <span class="kw">claude</span>
+   - Paste prompt
+   - Shift+Tab bật delegate mode</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- team-resume -->
+      <div class="tab-content" id="skills-tr">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="h1"># Team Resume Skill</span>
+Agent teams CANNOT be resumed with
+--resume. This skill creates a
+continuation prompt that re-spawns
+teammates with full context.
+
+<span class="h2">## Steps:</span>
+1. Read sprint plan, check [x] status
+2. Read recent changes (git log)
+3. Read promptAI/ for session context
+4. Generate continuation prompt:
+   - Previously Completed tasks
+   - Remaining Tasks
+   - Current State (files, issues)
+   - Re-spawn team structure
+5. Update sprint plan markers
+6. Display prompt ready to paste
+
+<span class="h2">## Important:</span>
+- --resume does NOT restore teammates
+- New teammates must READ existing files
+- Lead verifies state before approving</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="h1"># Kỹ năng Nối tiếp Team</span>
+Agent teams KHÔNG THỂ resume bằng
+--resume. Skill này tạo prompt nối tiếp
+để spawn lại teammates với đầy đủ
+context.
+
+<span class="h2">## Các bước:</span>
+1. Đọc sprint plan, kiểm tra trạng thái [x]
+2. Đọc thay đổi gần đây (git log)
+3. Đọc promptAI/ để lấy context session
+4. Tạo prompt nối tiếp:
+   - Tasks đã hoàn thành
+   - Tasks còn lại
+   - Trạng thái hiện tại (files, issues)
+   - Cấu trúc team spawn lại
+5. Cập nhật trạng thái sprint plan
+6. Hiển thị prompt sẵn sàng paste
+
+<span class="h2">## Lưu ý quan trọng:</span>
+- --resume KHÔNG khôi phục teammates
+- Teammates mới phải ĐỌC files hiện có
+- Lead xác nhận trạng thái trước khi duyệt</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- save-context -->
+      <div class="tab-content" id="skills-sc">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (translated)</h4>
+            <pre class="file-content"><span class="h1"># Save Context Skill</span>
+Summarize all current project context
+to transfer to a new session.
+
+<span class="h2">## Creates in promptAI/PromptV[N]/:</span>
+
+<span class="kw">CONTEXT.md</span> &mdash; Project overview:
+  name, tech stack, architecture,
+  directory structure, services, deploy
+
+<span class="kw">PROGRESS.md</span> &mdash; Development status:
+  completed, in-progress, next steps,
+  open bugs, recently changed files
+
+<span class="kw">DECISIONS.md</span> &mdash; Design decisions:
+  architecture choices, trade-offs,
+  conventions, constraints
+
+<span class="kw">PROMPT.md</span> &mdash; Ready-to-use prompt:
+  Single prompt combining all above,
+  formatted for AI to read &amp; continue
+
+<span class="h2">## Usage:</span>
+New session: paste
+"Analyze @promptAI/PromptV[N]/PROMPT.md
+and continue development."</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản gốc)</h4>
+            <pre class="file-content"><span class="h1"># Kỹ năng Lưu Context</span>
+Tổng hợp toàn bộ context hiện tại của
+dự án để chuyển sang session mới.
+
+<span class="h2">## Tạo trong promptAI/PromptV[N]/:</span>
+
+<span class="kw">CONTEXT.md</span> &mdash; Tổng quan dự án:
+  tên, tech stack, kiến trúc,
+  cấu trúc thư mục, services, deploy
+
+<span class="kw">PROGRESS.md</span> &mdash; Tiến độ phát triển:
+  đã xong, đang làm, sẽ làm tiếp,
+  bugs đang mở, files thay đổi gần đây
+
+<span class="kw">DECISIONS.md</span> &mdash; Quyết định thiết kế:
+  lựa chọn kiến trúc, trade-offs,
+  quy ước, giới hạn
+
+<span class="kw">PROMPT.md</span> &mdash; Prompt sẵn sàng dùng:
+  Một prompt duy nhất gồm tất cả,
+  định dạng để AI đọc và tiếp tục
+
+<span class="h2">## Cách dùng:</span>
+Session mới: paste
+"Phân tích @promptAI/PromptV[N]/PROMPT.md
+và tiếp tục phát triển."</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- fix-issue -->
+      <div class="tab-content" id="skills-fi">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="h1"># Fix Issue Skill</span>
+Fix a GitHub issue end-to-end.
+
+<span class="h2">## Steps:</span>
+1. gh issue view &mdash; get issue details
+2. Understand the problem
+3. Search codebase for relevant files
+4. Implement the fix
+5. Write and run tests
+6. Ensure lint and type checks pass
+7. Create descriptive commit message
+8. Push and create PR linking to issue</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="h1"># Kỹ năng Sửa Issue</span>
+Sửa một GitHub issue từ đầu đến cuối.
+
+<span class="h2">## Các bước:</span>
+1. gh issue view &mdash; lấy chi tiết issue
+2. Hiểu vấn đề
+3. Tìm kiếm codebase cho files liên quan
+4. Implement bản sửa
+5. Viết và chạy tests
+6. Đảm bảo lint và type checks pass
+7. Tạo commit message mô tả rõ
+8. Push và tạo PR liên kết đến issue</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- api-conventions -->
+      <div class="tab-content" id="skills-ac">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (original)</h4>
+            <pre class="file-content"><span class="h1"># API Conventions</span>
+- kebab-case for URL paths
+- camelCase for JSON properties
+- Pagination: limit, offset
+- Version in URL: /v1/, /v2/
+- Response: { data, error, message, meta }
+- HTTP status codes: 200, 201, 400,
+  401, 403, 404, 500
+- Request validation with descriptive errors
+- Document with OpenAPI/Swagger</pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (bản dịch)</h4>
+            <pre class="file-content"><span class="h1"># Quy ước API</span>
+- kebab-case cho URL paths
+- camelCase cho JSON properties
+- Phân trang: limit, offset
+- Version trong URL: /v1/, /v2/
+- Response: { data, error, message, meta }
+- Mã HTTP: 200, 201, 400,
+  401, 403, 404, 500
+- Validate request với lỗi mô tả rõ
+- Tài liệu hóa bằng OpenAPI/Swagger</pre>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- HOOKS -->
+    <details style="margin-top:8px">
+      <summary>hooks/ &mdash; 2 Cổng chất lượng</summary>
+      <div class="tab-bar" data-group="hooks">
+        <button class="active" onclick="switchTab(this,'hooks','qg')">quality-gate.sh</button>
+        <button onclick="switchTab(this,'hooks','tv')">task-verify.sh</button>
+      </div>
+
+      <div class="tab-content active" id="hooks-qg">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (comments)</h4>
+            <pre class="file-content"><span class="cm"># quality-gate.sh &mdash; TeammateIdle hook
+# Prevents teammate from going idle
+# if their work has issues</span>
+
+<span class="kw">Check 1:</span> JS syntax errors
+  node --check on all .js files
+  If errors found: exit 2 (block idle)
+
+<span class="kw">Check 2:</span> HTML completeness
+  Verify &lt;/html&gt; closing tag exists
+  If missing: exit 2 (block idle)
+
+<span class="kw">Check 3:</span> Dockerfile validity
+  If modified in last 5 min: build check
+  If fails: exit 2 (block idle)
+
+<span class="st">All checks pass: exit 0 (allow idle)</span></pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (giải thích)</h4>
+            <pre class="file-content"><span class="cm"># quality-gate.sh &mdash; Hook TeammateIdle
+# Chặn teammate dừng nếu code
+# vẫn còn lỗi</span>
+
+<span class="kw">Kiểm tra 1:</span> Lỗi cú pháp JS
+  node --check trên mọi file .js
+  Nếu có lỗi: exit 2 (chặn dừng)
+
+<span class="kw">Kiểm tra 2:</span> HTML đầy đủ
+  Xác nhận có thẻ &lt;/html&gt; đóng
+  Nếu thiếu: exit 2 (chặn dừng)
+
+<span class="kw">Kiểm tra 3:</span> Dockerfile hợp lệ
+  Nếu sửa trong 5 phút qua: build check
+  Nếu thất bại: exit 2 (chặn dừng)
+
+<span class="st">Tất cả pass: exit 0 (cho phép dừng)</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="hooks-tv">
+        <div class="file-viewer-grid">
+          <div class="file-viewer-col">
+            <h4>English (comments)</h4>
+            <pre class="file-content"><span class="cm"># task-verify.sh &mdash; TaskCompleted hook
+# Ensures tasks have actual deliverables
+# before marking complete</span>
+
+<span class="kw">Check:</span> Were files actually created/modified
+in the last 10 minutes?
+
+Scan src/ and tests/ for recent files
+Also check Docker files at root level
+
+<span class="st">If files found: exit 0 (allow complete)</span>
+<span class="cm">If NO files: exit 2 (block completion)
+  "No files created for task: [name]"</span></pre>
+          </div>
+          <div class="file-viewer-col">
+            <h4>Tiếng Việt (giải thích)</h4>
+            <pre class="file-content"><span class="cm"># task-verify.sh &mdash; Hook TaskCompleted
+# Đảm bảo task có sản phẩm thực tế
+# trước khi đánh dấu hoàn thành</span>
+
+<span class="kw">Kiểm tra:</span> Có files nào thực sự được
+tạo/sửa trong 10 phút qua không?
+
+Quét src/ và tests/ tìm file mới
+Kiểm tra cả Docker files ở root
+
+<span class="st">Nếu có file: exit 0 (cho phép xong)</span>
+<span class="cm">Nếu KHÔNG có: exit 2 (chặn hoàn thành)
+  "Không có file nào cho task: [tên]"</span></pre>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>Kết luận:</strong> Agent Teams = "Nhân viên hợp đồng từng sprint" &mdash; Framework biến họ thành đội kỹ sư nhất quán qua: Agent Definitions (bất tử) + Sprint Plans (có cấu trúc) + Hooks (tự kiểm tra) + Context Transfer (nối session).
+  &nbsp;|&nbsp; Claude Code v2.1.37 &middot; Opus 4.6 &middot; Pro $20/tháng &nbsp;|&nbsp; Tháng 2, 2026
+</div>
+
+<script>
+function switchTab(btn, group, id) {
+  btn.parentElement.querySelectorAll('button').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  var parent = btn.closest('details');
+  parent.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+  document.getElementById(group + '-' + id).classList.add('active');
+}
+</script>
+
+</body>
+</html>
